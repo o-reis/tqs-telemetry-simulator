@@ -11,7 +11,8 @@ RUN sh ./mvnw -B -q package -DskipTests
 
 # Stage 2: run the jar on a JRE only, as a non-root user.
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S app && adduser -S app -G app
+# Install the latest Alpine security fixes, not only those in the last base image release.
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 USER app
