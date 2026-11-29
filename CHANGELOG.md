@@ -8,6 +8,17 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-29
+
+Implements contract 1.0.0.
+
+### Security
+
+- The image installs the latest Alpine security fixes when it is built (`apk upgrade`), which fixes
+  CVE-2026-109908 (HIGH) in `libfontenc`, found by the platform's Trivy scan.
+- Release images are built from the latest base image without the layer cache, so they always carry
+  the fixes published up to the release.
+
 ## [1.0.0] - 2026-11-18
 
 Implements contract 1.0.0.
