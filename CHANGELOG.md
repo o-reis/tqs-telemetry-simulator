@@ -8,6 +8,15 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-08
+
+Implements contract 1.0.0. Same behaviour as 1.0.1.
+
+### Security
+
+- Image rebuilt with the latest Alpine fixes: `sqlite-libs` 3.54.1 (CVE-2026-119373,
+  CVE-2026-119374, CVE-2026-119379, all HIGH), found by the platform's Trivy scan.
+
 ## [1.0.1] - 2026-11-29
 
 Implements contract 1.0.0.
