@@ -13,7 +13,7 @@
 
   <groupId>pt.ua.deti.tqs</groupId>
   <artifactId>telemetry-simulator</artifactId>
-  <version>1.0.2</version>
+  <version>1.1.0</version>
   <name>telemetry-simulator</name>
   <description>Fleet telemetry simulator that publishes over MQTT following the contract in contract/</description>
 
