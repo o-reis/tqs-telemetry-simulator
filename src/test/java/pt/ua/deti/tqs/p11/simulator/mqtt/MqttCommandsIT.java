@@ -193,6 +193,21 @@ class MqttCommandsIT {
     assertThat(ContractSchemas.validateTelemetry(unlocked.toString())).isEmpty();
   }
 
+  /** Contract 1.1.0 (KAN-2350): the new command travels the same path as the others. */
+  @Test
+  void repair_isAnsweredCompleted_withTheRepairCommandName() throws Exception {
+    Mqtt5AsyncClient platform = connectedClient("platform-repair");
+    List<String> responses = collect(platform, ContractTopics.responses("fleet-01", "bike-0001"));
+    UUID commandId = UUID.randomUUID();
+
+    send(platform, "bike-0001", "repair", commandJson("bike-0001", commandId));
+
+    JsonNode response = awaitMessage(responses, answers(commandId));
+    assertThat(response.get("data").get("command").asString()).isEqualTo("repair");
+    assertThat(response.get("data").get("status").asString()).isEqualTo("COMPLETED");
+    assertThat(ContractSchemas.validateResponse(response.toString())).isEmpty();
+  }
+
   @Test
   void commandForAnUnknownVehicle_isAnsweredRejectedWithUnknownVehicle() throws Exception {
     Mqtt5AsyncClient platform = connectedClient("platform-unknown");

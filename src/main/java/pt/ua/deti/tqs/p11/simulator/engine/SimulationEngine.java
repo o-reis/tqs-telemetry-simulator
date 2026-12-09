@@ -34,10 +34,10 @@ import pt.ua.deti.tqs.p11.simulator.telemetry.VehicleTelemetry;
  * #lock}, {@link #ping}) must all be called from the same thread.
  *
  * <p>Faults: on each tick a healthy vehicle gets a fault with the scenario's {@code
- * faultProbability}; a fault, once raised, stays. The scenario can also script faults ({@link
- * ScriptedFault}): raised at a set time, optionally cleared after a set time. A scripted fault due
- * while the vehicle already has one waits until the vehicle is healthy. Every fault raised or
- * cleared is also reported as an event through the {@link EventPublisher}.
+ * faultProbability}; a fault, once raised, stays until {@link #repair} clears it. The scenario can
+ * also script faults ({@link ScriptedFault}): raised at a set time, optionally cleared after a set
+ * time. A scripted fault due while the vehicle already has one waits until the vehicle is healthy.
+ * Every fault raised or cleared is also reported as an event through the {@link EventPublisher}.
  *
  * <p>Automatic trips: a vehicle parked and locked at a hub, without a fault, starts a trip with the
  * scenario's {@code tripProbability} after each reading. Its destination is another hub, at a
@@ -200,6 +200,24 @@ public class SimulationEngine {
     return vehiclesById.containsKey(vehicleId)
         ? CommandOutcome.completed()
         : CommandOutcome.rejected(CommandOutcome.UNKNOWN_VEHICLE);
+  }
+
+  /**
+   * The platform says the vehicle was repaired (contract 1.1.0): its fault, random or scripted, is
+   * cleared at once and reported as cleared. Idempotent: a healthy vehicle stays as it is. A new
+   * fault can be raised again on a later tick, as for any healthy vehicle.
+   *
+   * @return completed, or rejected with {@code UNKNOWN_VEHICLE}
+   */
+  public CommandOutcome repair(String vehicleId) {
+    SimulatedVehicle vehicle = vehiclesById.get(vehicleId);
+    if (vehicle == null) {
+      return CommandOutcome.rejected(CommandOutcome.UNKNOWN_VEHICLE);
+    }
+    if (vehicle.faultCode != null) {
+      clearFault(vehicle);
+    }
+    return CommandOutcome.completed();
   }
 
   /**

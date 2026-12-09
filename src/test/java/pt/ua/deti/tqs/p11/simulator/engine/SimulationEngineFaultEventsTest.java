@@ -315,6 +315,84 @@ class SimulationEngineFaultEventsTest {
     assertThat(engine.unlock("bike-0001")).isEqualTo(CommandOutcome.completed());
   }
 
+  // ---- Repair: the platform says the vehicle was repaired (contract 1.1.0, KAN-2350). ----
+
+  @Test
+  void repair_vehicleWithAFault_clearsIt_reportsFaultCleared_andTheNextReadingsHaveNoFault() {
+    SimulationEngine engine = engine(scriptedScenario(fault("bike-0002", "FLAT_TIRE", 0, null)));
+    tick(engine, 1);
+
+    CommandOutcome outcome = engine.repair("bike-0002");
+    tick(engine, 3);
+
+    assertThat(outcome).isEqualTo(CommandOutcome.completed());
+    assertThat(events)
+        .extracting(e -> e.vehicleId() + " " + e.type() + " " + e.faultCode())
+        .containsExactly("bike-0002 FAULT_RAISED FLAT_TIRE", "bike-0002 FAULT_CLEARED FLAT_TIRE");
+    assertThat(faultsReportedBy("bike-0002"))
+        .containsExactly(
+            Optional.of("FLAT_TIRE"), Optional.empty(), Optional.empty(), Optional.empty());
+  }
+
+  @Test
+  void repair_lastsOnlyUntilTheNextFault_aRandomFaultCanBeRaisedAgain() {
+    SimulationEngine engine = engine(scenario(7, 1));
+    tick(engine, 1);
+
+    engine.repair("bike-0001");
+    tick(engine, 1);
+
+    assertThat(events)
+        .filteredOn(e -> e.vehicleId().equals("bike-0001"))
+        .extracting(FaultEvent::type)
+        .containsExactly(
+            FaultEventType.FAULT_RAISED, FaultEventType.FAULT_CLEARED, FaultEventType.FAULT_RAISED);
+  }
+
+  @Test
+  void repair_healthyVehicle_isCompleted_andReportsNothing() {
+    SimulationEngine engine = engine(scenario(7, 0));
+    tick(engine, 1);
+
+    assertThat(engine.repair("bike-0001")).isEqualTo(CommandOutcome.completed());
+    tick(engine, 1);
+
+    assertThat(events).isEmpty();
+    assertThat(faultsReportedBy("bike-0001")).containsOnly(Optional.empty());
+  }
+
+  @Test
+  void repair_unknownVehicle_isRejectedWithUnknownVehicle() {
+    SimulationEngine engine = engine(scenario(7, 0));
+
+    assertThat(engine.repair("bike-9999"))
+        .isEqualTo(CommandOutcome.rejected(CommandOutcome.UNKNOWN_VEHICLE));
+  }
+
+  @Test
+  void repair_ofAScriptedFaultThatWouldClearLater_isNotClearedASecondTime() {
+    SimulationEngine engine = engine(scriptedScenario(fault("bike-0001", "BRAKE_WEAR", 0, 30.0)));
+    tick(engine, 1);
+
+    engine.repair("bike-0001");
+    tick(engine, 5);
+
+    assertThat(events)
+        .extracting(FaultEvent::type)
+        .containsExactly(FaultEventType.FAULT_RAISED, FaultEventType.FAULT_CLEARED);
+  }
+
+  @Test
+  void repair_vehicleWithAFault_canThenBeUnlocked() {
+    SimulationEngine engine = engine(scriptedScenario(fault("bike-0001", "BRAKE_WEAR", 0, null)));
+    tick(engine, 1);
+    assertThat(engine.unlock("bike-0001")).isEqualTo(CommandOutcome.rejected("VEHICLE_FAULT"));
+
+    engine.repair("bike-0001");
+
+    assertThat(engine.unlock("bike-0001")).isEqualTo(CommandOutcome.completed());
+  }
+
   @Test
   void scriptedFaultForAnUnknownVehicle_isRejectedWhenTheEngineIsBuilt() {
     ScenarioConfig scenario = scriptedScenario(fault("bike-9999", "BRAKE_WEAR", 0, null));

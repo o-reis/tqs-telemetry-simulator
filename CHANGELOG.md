@@ -8,6 +8,12 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+### Added
+
+- Implements contract 1.1.0: the `repair` command clears the vehicle's fault, random or scripted,
+  and reports `FAULT_CLEARED`. Until now a random fault stayed for the rest of the run, so a
+  platform that closed its maintenance ticket saw the same fault again in the next reading.
+
 ## [1.0.2] - 2026-12-08
 
 Implements contract 1.0.0. Same behaviour as 1.0.1.

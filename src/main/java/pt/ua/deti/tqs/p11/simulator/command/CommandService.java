@@ -50,6 +50,7 @@ public class CommandService {
       case UNLOCK -> engine.unlock(command.vehicleId());
       case LOCK -> engine.lock(command.vehicleId());
       case PING -> engine.ping(command.vehicleId());
+      case REPAIR -> engine.repair(command.vehicleId());
     };
   }
 }
