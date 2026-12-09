@@ -1,7 +1,7 @@
 # Fleet telemetry simulator
 
 A separate service that simulates a fleet of light vehicles, publishes their telemetry over MQTT and
-accepts lock, unlock and ping commands, following the interface contract in
+accepts lock, unlock, ping and repair commands, following the interface contract in
 [contract/](contract/README.md). Any platform that implements the contract can consume it.
 
 ## Quick start
@@ -87,7 +87,7 @@ vehicle is at the destination hub's exact position. A trip starts in one of two 
 A scenario with a single hub has no trips: a vehicle unlocked there waits at its own hub.
 
 **Faults.** A healthy vehicle gets a fault with `simulation.faultProbability` per tick; once raised,
-a fault stays for the rest of the run. A faulty vehicle does not start automatic trips and cannot
+a fault stays until the platform sends `repair` (or, for a scripted fault, until its set time). A faulty vehicle does not start automatic trips and cannot
 be unlocked. The scenario can also script faults (`faults[]`, see below): a fault raised at a set
 time, optionally cleared after a set time. With no scripted fault and a `faultProbability` of 0,
 no fault ever happens.
@@ -137,6 +137,7 @@ command once, on `fleet/{fleetId}/vehicles/{vehicleId}/responses` (QoS 1, not re
 | `unlock` | Starts a trip to another hub. A faulty vehicle is rejected with `VEHICLE_FAULT` | `COMPLETED`, nothing changes (an automatic trip is handed over to the platform: it waits for a lock on arrival) | `COMPLETED`, nothing changes |
 | `lock` | `COMPLETED`, nothing changes | Rejected with `NOT_AT_HUB`, except before the vehicle has moved away from the hub it left: then it is locked there | Locks the vehicle at that hub |
 | `ping` | `COMPLETED` | `COMPLETED` | `COMPLETED` |
+| `repair` | Clears the fault, if any, and reports `FAULT_CLEARED`; `COMPLETED` | Same | Same |
 
 The next telemetry message of the vehicle shows the change.
 

@@ -51,7 +51,7 @@ class TelemetryMessageMapperTest {
   void envelope_carriesVersionIdTypeTimestampAndIdentifiers() {
     JsonNode message = jsonMapper.readTree(mapper.toJson(PARKED));
 
-    assertThat(message.get("schemaVersion").asString()).isEqualTo("1.0.0");
+    assertThat(message.get("schemaVersion").asString()).isEqualTo("1.1.0");
     assertThat(message.get("messageId").asString()).isEqualTo(MESSAGE_ID.toString());
     assertThat(message.get("type").asString()).isEqualTo("telemetry");
     assertThat(message.get("timestamp").asString()).isEqualTo("2026-11-10T10:00:00.123Z");

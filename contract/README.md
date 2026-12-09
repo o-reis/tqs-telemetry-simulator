@@ -1,6 +1,6 @@
 # Fleet Telemetry Simulator Contract
 
-**Contract version: 1.0.0** (see [CHANGELOG.md](CHANGELOG.md) and the [change policy](#versioning-and-change-policy))
+**Contract version: 1.1.0** (see [CHANGELOG.md](CHANGELOG.md) and the [change policy](#versioning-and-change-policy))
 
 This contract is the interface between a fleet telemetry simulator and any platform that consumes it.
 It lets each team write its own adapter independently, and lets a platform swap one simulator for
@@ -44,6 +44,7 @@ They never contain `/`, `+` or `#`, so they are always safe inside a topic.
 | `fleet/{fleetId}/vehicles/{vehicleId}/commands/lock` | platform to simulator | [lock command](#commands-and-responses) | 1 | no |
 | `fleet/{fleetId}/vehicles/{vehicleId}/commands/unlock` | platform to simulator | [unlock command](#commands-and-responses) | 1 | no |
 | `fleet/{fleetId}/vehicles/{vehicleId}/commands/ping` | platform to simulator | [ping command](#commands-and-responses) | 1 | no |
+| `fleet/{fleetId}/vehicles/{vehicleId}/commands/repair` | platform to simulator | [repair command](#commands-and-responses) (since 1.1.0) | 1 | no |
 | `fleet/{fleetId}/vehicles/{vehicleId}/responses` | simulator to platform | [response](#response) | 1 | no |
 
 Useful subscriptions (`+` matches exactly one level):
@@ -175,15 +176,16 @@ Command `data` fields:
 | `commandId` | string (UUID) | yes | Chosen by the platform, echoed in the response |
 | `expiresAt` | string (UTC) or absent | no | If the simulator receives the command after this time, it must reject it |
 
-The command name comes from the topic (`lock`, `unlock`, `ping`) and is also repeated in the response.
+The command name comes from the topic (`lock`, `unlock`, `ping`, `repair`) and is also repeated in the response.
 
-Commands in version 1:
+Commands in version 1 (`repair` since 1.1.0):
 
 | Command | Effect |
 | --- | --- |
 | `lock` | Lock the vehicle |
 | `unlock` | Unlock the vehicle |
 | `ping` | Do nothing, only answer. Lets a platform check that the vehicle is reachable |
+| `repair` | The vehicle was repaired: clear its fault, if it has one, and report it with a `FAULT_CLEARED` event. A vehicle without a fault is left as it is. A new fault can appear later |
 
 Commands are **idempotent**: sending `lock` to an already locked vehicle changes nothing and is
 answered `COMPLETED`. This makes a retry after a timeout safe.
@@ -193,7 +195,7 @@ Response `data` fields:
 | `data` field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `commandId` | string (UUID) | yes | The command being answered |
-| `command` | `lock`, `unlock` or `ping` | yes | The command being answered |
+| `command` | `lock`, `unlock`, `ping` or `repair` | yes | The command being answered |
 | `status` | string | yes | `COMPLETED`, `REJECTED` or `FAILED` |
 | `reason` | string or `null` | yes | Why it was not `COMPLETED`, `null` otherwise |
 
