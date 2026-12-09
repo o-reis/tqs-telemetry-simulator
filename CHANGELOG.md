@@ -8,6 +8,10 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+Implements contract 1.1.0.
+
 ### Added
 
 - Implements contract 1.1.0: the `repair` command clears the vehicle's fault, random or scripted,
