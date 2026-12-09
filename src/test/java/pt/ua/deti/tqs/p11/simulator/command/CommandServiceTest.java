@@ -8,12 +8,14 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 import pt.ua.deti.tqs.p11.simulator.config.HubConfig;
 import pt.ua.deti.tqs.p11.simulator.config.ScenarioConfig;
+import pt.ua.deti.tqs.p11.simulator.config.ScriptedFault;
 import pt.ua.deti.tqs.p11.simulator.config.SimulationParams;
 import pt.ua.deti.tqs.p11.simulator.config.VehicleConfig;
 import pt.ua.deti.tqs.p11.simulator.config.VehicleType;
@@ -148,6 +150,43 @@ class CommandServiceTest {
 
     assertThat(responses.getLast().outcome()).isEqualTo(CommandOutcome.completed());
     assertThat(lastTelemetry().lockState()).isEqualTo(LockState.LOCKED);
+  }
+
+  @Test
+  void repair_isCompleted_andTheNextTelemetryShowsNoFault() {
+    ScenarioConfig withFault =
+        new ScenarioConfig(
+            SCENARIO.fleetId(),
+            SCENARIO.simulation(),
+            SCENARIO.hubs(),
+            SCENARIO.vehicles(),
+            List.of(new ScriptedFault("bike-0001", "FLAT_TIRE", 0, OptionalDouble.empty())));
+    SimulationEngine faulty =
+        new SimulationEngine(
+            withFault,
+            t -> {
+              telemetry.add(t);
+              return CompletableFuture.completedFuture(null);
+            },
+            new Random(7));
+    CommandService faultyService =
+        new CommandService(
+            faulty,
+            (command, outcome) -> {
+              responses.add(new Response(command, outcome));
+              return CompletableFuture.completedFuture(null);
+            },
+            clock,
+            simulationThread::add);
+    faulty.tick();
+    assertThat(lastTelemetry().faultCode()).contains("FLAT_TIRE");
+
+    faultyService.submit(command(CommandName.REPAIR, "bike-0001"));
+    runSimulationThread();
+    faulty.tick();
+
+    assertThat(responses.getLast().outcome()).isEqualTo(CommandOutcome.completed());
+    assertThat(lastTelemetry().faultCode()).isEmpty();
   }
 
   @Test

@@ -202,6 +202,11 @@ public class SimulationEngine {
         : CommandOutcome.rejected(CommandOutcome.UNKNOWN_VEHICLE);
   }
 
+  /** Not implemented yet (red step of KAN-2350): does nothing. */
+  public CommandOutcome repair(String vehicleId) {
+    return CommandOutcome.completed();
+  }
+
   /**
    * Clears the vehicle's scripted fault when its time is up, then raises the next scripted fault
    * that is due, if the vehicle is healthy. Draws no random number, so scripted faults never move

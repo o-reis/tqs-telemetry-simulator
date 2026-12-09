@@ -58,6 +58,7 @@ class VehicleCommandTest {
     assertThat(CommandName.LOCK.wireName()).isEqualTo("lock");
     assertThat(CommandName.UNLOCK.wireName()).isEqualTo("unlock");
     assertThat(CommandName.PING.wireName()).isEqualTo("ping");
+    assertThat(CommandName.REPAIR.wireName()).isEqualTo("repair");
   }
 
   @Test

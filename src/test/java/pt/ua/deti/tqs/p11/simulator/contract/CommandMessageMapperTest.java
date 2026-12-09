@@ -82,7 +82,7 @@ class CommandMessageMapperTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @ValueSource(strings = {"lock", "unlock", "ping"})
+  @ValueSource(strings = {"lock", "unlock", "ping", "repair"})
   void read_everyValidExampleOfTheContract_isAccepted(String name) throws IOException {
     String example = Files.readString(VALID_EXAMPLES.resolve("command-" + name + ".json"));
 

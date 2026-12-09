@@ -8,7 +8,8 @@ import java.util.Optional;
 public enum CommandName {
   LOCK,
   UNLOCK,
-  PING;
+  PING,
+  REPAIR;
 
   /** The name in topics and responses: {@code lock}, {@code unlock} or {@code ping}. */
   public String wireName() {
