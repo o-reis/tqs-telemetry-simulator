@@ -8,6 +8,15 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-17
+
+Implements contract 1.1.0. Same behaviour as 1.1.0.
+
+### Security
+
+- Image rebuilt with the latest Alpine fixes: `busybox` 1.37.0-r34 (CVE-2026-38754) and
+  `sqlite-libs` 3.54.1-r1 (CVE-2026-119586), both HIGH, found by the platform's Trivy scan.
+
 ## [1.1.0] - 2026-12-09
 
 Implements contract 1.1.0.
