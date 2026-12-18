@@ -8,6 +8,15 @@ which contract version it implements (see [Releases](README.md#releases)).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-18
+
+Implements contract 1.1.0. Same behaviour as 1.1.1.
+
+### Security
+
+- Image rebuilt with the latest Alpine fixes: `busybox` 1.37.0-r35 (CVE-2026-124747, HIGH), found by
+  the platform's Trivy scan.
+
 ## [1.1.1] - 2026-12-17
 
 Implements contract 1.1.0. Same behaviour as 1.1.0.
